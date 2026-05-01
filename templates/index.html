@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Footprint Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <main class="layout">
+        <section class="hero card glass reveal">
+          <div class="hero-copy">
+            <span class="eyebrow">SDG 13 | Climate Action</span>
+            <h1>Carbon Footprint Studio</h1>
+            <p class="lede">
+              A climate intelligence dashboard that estimates emissions from travel and
+              electricity use, compares cleaner scenarios, and translates your numbers into
+              smart action.
+            </p>
+
+            <div class="hero-stats">
+              <article>
+                <strong>India Factors</strong>
+                <span>Built from India electricity data and India-specific transport assumptions</span>
+              </article>
+              <article>
+                <strong>Scenario Lab</strong>
+                <span>Instantly compare car, bus, and bicycle outcomes for the same trip</span>
+              </article>
+              <article>
+                <strong>Action Layer</strong>
+                <span>Reduction ideas, impact shares, and personal history tracking</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="eco-scene">
+              <div class="sun-glow"></div>
+              <div class="hill hill-back"></div>
+              <div class="hill hill-front"></div>
+              <div class="cloud cloud-one"></div>
+              <div class="cloud cloud-two"></div>
+              <div class="road"></div>
+              <div class="vehicle vehicle-car"></div>
+              <div class="vehicle vehicle-bus"></div>
+              <div class="vehicle vehicle-bike"></div>
+            </div>
+            <div class="orb-core">
+              <span>Planet Score</span>
+              <strong id="hero-score">0</strong>
+              <small>/ 100 sustainability score</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace">
+          <form id="calculator-form" class="card panel reveal">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Calculator</span>
+                <h2>Measure Your Daily Footprint</h2>
+              </div>
+              <p>Enter your travel and electricity details to generate a richer carbon report.</p>
+            </div>
+
+            <label class="field">
+              <span>Daily travel distance</span>
+              <div class="input-wrap">
+                <input type="number" name="distance" min="0" step="0.1" value="18" required />
+                <em>km</em>
+              </div>
+            </label>
+
+            <fieldset class="field">
+              <legend>Transport type</legend>
+              <div class="transport-grid">
+                {% for key, item in dataset.transport.items() %}
+                <label class="transport-option">
+                  <input
+                    type="radio"
+                    name="transport_type"
+                    value="{{ key }}"
+                    {% if key == 'car' %}checked{% endif %}
+                  />
+                  <span class="transport-swatch" style="--accent: {{ item.accent }}"></span>
+                  <strong>{{ item.label }}</strong>
+                  <small>{{ item.summary }}</small>
+                </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+
+            <label class="field">
+              <span>Electricity usage</span>
+              <div class="input-wrap">
+                <input
+                  type="number"
+                  name="electricity_usage"
+                  min="0"
+                  step="0.1"
+                  value="8"
+                  required
+                />
+                <em>kWh / day</em>
+              </div>
+            </label>
+
+            <button class="primary-btn" type="submit">Generate Carbon Report</button>
+            <p id="form-error" class="form-error" aria-live="polite"></p>
+          </form>
+
+          <section class="results-column">
+            <div class="card panel results-panel reveal">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">Results</span>
+                  <h2>Your Emissions Snapshot</h2>
+                </div>
+                <span id="status-pill" class="status-pill">Waiting for input</span>
+              </div>
+
+              <div class="dashboard-top">
+                <div class="score-ring" id="score-ring" style="--score: 0">
+                  <div class="score-ring-inner">
+                    <span>Carbon Score</span>
+                    <strong id="score-output">0</strong>
+                    <small>higher is better</small>
+                  </div>
+                </div>
+
+                <div class="metric-grid">
+                  <article class="metric-card">
+                    <span>Travel</span>
+                    <strong id="travel-output">0.00</strong>
+                    <small>kgCO2e / day</small>
+                  </article>
+                  <article class="metric-card">
+                    <span>Electricity</span>
+                    <strong id="electricity-output">0.00</strong>
+                    <small>kgCO2e / day</small>
+                  </article>
+                  <article class="metric-card featured">
+                    <span>Total Daily</span>
+                    <strong id="total-output">0.00</strong>
+                    <small>kgCO2e / day</small>
+                  </article>
+                </div>
+              </div>
+
+              <div class="secondary-metrics">
+                <article>
+                  <span>Monthly Estimate</span>
+                  <strong id="monthly-output">0.00 kgCO2e</strong>
+                </article>
+                <article>
+                  <span>Yearly Estimate</span>
+                  <strong id="yearly-output">0.00 kgCO2e</strong>
+                </article>
+              </div>
+
+              <div class="share-panel">
+                <div class="share-row">
+                  <div class="share-copy">
+                    <span>Travel Share</span>
+                    <strong id="travel-share-output">0%</strong>
+                  </div>
+                  <div class="share-bar"><span id="travel-share-bar"></span></div>
+                </div>
+                <div class="share-row">
+                  <div class="share-copy">
+                    <span>Electricity Share</span>
+                    <strong id="electricity-share-output">0%</strong>
+                  </div>
+                  <div class="share-bar"><span id="electricity-share-bar"></span></div>
+                </div>
+              </div>
+
+              <div class="insight-card">
+                <h3 id="classification-label">Ready to calculate</h3>
+                <p id="classification-tone">
+                  Run the calculator to see how your choices affect your footprint.
+                </p>
+              </div>
+            </div>
+
+            <div class="card panel reveal">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">Scenario Lab</span>
+                  <h2>Cleaner Transport Comparison</h2>
+                </div>
+                <p id="scenario-summary">Compare how the same distance behaves across different modes.</p>
+              </div>
+              <div id="scenario-list" class="scenario-list"></div>
+            </div>
+
+            <div class="card panel reveal">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">Equivalencies</span>
+                  <h2>What Your Footprint Means</h2>
+                </div>
+              </div>
+              <div id="equivalency-list" class="equivalency-list"></div>
+            </div>
+
+            <div class="card panel reveal">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">Recommendations</span>
+                  <h2>Eco-Friendly Alternatives</h2>
+                </div>
+              </div>
+              <div id="suggestions-list" class="suggestions-list"></div>
+            </div>
+
+            <div class="history-grid">
+              <div class="card panel reveal">
+                <div class="panel-heading">
+                  <div>
+                    <span class="eyebrow">History</span>
+                    <h2>Recent Reports</h2>
+                  </div>
+                  <button id="clear-history-btn" type="button" class="ghost-btn">Clear</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+              </div>
+
+              <div class="card panel source-panel reveal">
+                <div class="panel-heading">
+                  <div>
+                    <span class="eyebrow">Method</span>
+                    <h2>Dataset & Factors</h2>
+                  </div>
+                </div>
+                <p class="dataset-note">
+                  This app stores a refined local dataset built around India-reference
+                  electricity data and India-specific transport factors, then uses those
+                  values to drive every travel and electricity calculation.
+                </p>
+                <ul class="source-list">
+                  {% for source in dataset.metadata.sources %}
+                  <li>
+                    <strong>{{ source.label }}</strong>
+                    <span>{{ source.value }}</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

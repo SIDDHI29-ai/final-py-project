@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "title": "Carbon Footprint Factors",
+    "version": "2026.1-india",
+    "unit": "kgCO2e",
+    "distance_unit": "km",
+    "electricity_unit": "kWh",
+    "sources": [
+      {
+        "label": "India grid electricity factor",
+        "value": "0.71600 kgCO2e per kWh from CEA CO2 Baseline Database Version 21.0"
+      },
+      {
+        "label": "India passenger car factor used in this app",
+        "value": "0.15300 kgCO2e per km as an India-specific petrol car estimate based on India GHG Program road transport factors"
+      },
+      {
+        "label": "India intracity bus factor",
+        "value": "0.01516 kgCO2e per passenger-km from India GHG Program road transport factors"
+      },
+      {
+        "label": "Cycling operational emissions assumption",
+        "value": "0.00000 kgCO2e per km"
+      }
+    ]
+  },
+  "transport": {
+    "car": {
+      "label": "Car",
+      "factor": 0.153,
+      "accent": "#ff8757",
+      "summary": "India-specific petrol car estimate for everyday urban travel."
+    },
+    "bus": {
+      "label": "Bus",
+      "factor": 0.015161,
+      "accent": "#4fb6ff",
+      "summary": "Shared public transport usually cuts per-person emissions sharply."
+    },
+    "bike": {
+      "label": "Bicycle",
+      "factor": 0.0,
+      "accent": "#72e6a5",
+      "summary": "Near-zero operational emissions and the lowest-carbon option here."
+    }
+  },
+  "electricity": {
+    "grid_average": {
+      "label": "Grid Electricity",
+      "factor": 0.716,
+      "summary": "Applied using an India grid-average electricity factor."
+    }
+  },
+  "benchmarks": {
+    "low_daily": 5.0,
+    "moderate_daily": 12.0,
+    "high_daily": 22.0
+  }
+}
